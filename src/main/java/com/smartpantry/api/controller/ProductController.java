@@ -1,7 +1,10 @@
+
 package com.smartpantry.api.controller;
 
 import com.smartpantry.api.model.Product;
 import com.smartpantry.api.service.ProductService;
+
+import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,11 +25,12 @@ public class ProductController {
     // Registrar producto
     @PostMapping
     public ResponseEntity<Product> create(
-            @RequestBody Product product) {
+            @Valid @RequestBody Product product) {
 
         Product saved = productService.create(product);
 
-        return ResponseEntity.status(HttpStatus.CREATED)
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
                 .body(saved);
     }
 
@@ -36,7 +40,7 @@ public class ProductController {
         return productService.findAll();
     }
 
-    // Consultar por ID
+    // Consultar producto por ID
     @GetMapping("/{id}")
     public ResponseEntity<Product> findById(
             @PathVariable Long id) {
@@ -54,7 +58,7 @@ public class ProductController {
     @PutMapping("/{id}")
     public ResponseEntity<Product> update(
             @PathVariable Long id,
-            @RequestBody Product product) {
+            @Valid @RequestBody Product product) {
 
         Product updated = productService.update(id, product);
 
@@ -79,3 +83,4 @@ public class ProductController {
         return ResponseEntity.noContent().build();
     }
 }
+

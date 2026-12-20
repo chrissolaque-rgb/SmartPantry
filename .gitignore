@@ -31,3 +31,19 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### SmartPantry - archivos locales ###
+data/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+### Logs y archivos temporales ###
+*.log
+*.tmp
+
+### Configuración local ###
+.env
+.env.*
+!.env.example

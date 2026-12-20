@@ -1,16 +1,34 @@
 
 package com.smartpantry.api.model;
 
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+@Entity
+@Table(name = "products")
 public class Product {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @NotBlank(message = "El nombre del producto es obligatorio")
     private String name;
+
+    @NotBlank(message = "La categoría es obligatoria")
     private String category;
+
+    @NotNull(message = "La cantidad es obligatoria")
+    @PositiveOrZero(message = "La cantidad no puede ser negativa")
     private Integer quantity;
+
+    @NotNull(message = "La fecha de vencimiento es obligatoria")
     private LocalDate expirationDate;
+
+    @NotNull(message = "El precio es obligatorio")
+    @DecimalMin(value = "0.0", message = "El precio no puede ser negativo")
     private BigDecimal price;
 
     public Product() {

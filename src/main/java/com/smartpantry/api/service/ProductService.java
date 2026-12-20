@@ -2,61 +2,69 @@
 package com.smartpantry.api.service;
 
 import com.smartpantry.api.model.Product;
+import com.smartpantry.api.repository.ProductRepository;
+import com.smartpantry.api.exception.ResourceNotFoundException;
 
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.ArrayList;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class ProductService {
 
-    private final Map<Long, Product> products =
-            new ConcurrentHashMap<>();
+    private final ProductRepository productRepository;
 
-    private final AtomicLong counter = new AtomicLong(0);
+    // Inyeccion del repositorio
+    public ProductService(ProductRepository productRepository) {
+        this.productRepository = productRepository;
+    }
 
     // Registrar producto
     public Product create(Product product) {
-
-        Long id = counter.incrementAndGet();
-
-        product.setId(id);
-
-        products.put(id, product);
-
-        return product;
+        return productRepository.save(product);
     }
 
     // Consultar todos los productos
     public List<Product> findAll() {
-        return new ArrayList<>(products.values());
+        return productRepository.findAll();
     }
 
     // Consultar producto por ID
     public Product findById(Long id) {
-        return products.get(id);
+        return productRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "No se encontro el producto con ID: " + id
+                        )
+                );
     }
 
     // Actualizar producto
     public Product update(Long id, Product product) {
 
-        if (!products.containsKey(id)) {
-            return null;
-        }
+        Product existingProduct = findById(id);
 
-        product.setId(id);
+        existingProduct.setName(product.getName());
+        existingProduct.setCategory(product.getCategory());
+        existingProduct.setQuantity(product.getQuantity());
+        existingProduct.setExpirationDate(product.getExpirationDate());
+        existingProduct.setPrice(product.getPrice());
 
-        products.put(id, product);
-
-        return product;
+        return productRepository.save(existingProduct);
     }
 
     // Eliminar producto
     public boolean delete(Long id) {
-        return products.remove(id) != null;
+
+        if (!productRepository.existsById(id)) {
+            throw new ResourceNotFoundException(
+                    "No se encontro el producto con ID: " + id
+            );
+        }
+
+        productRepository.deleteById(id);
+
+        return true;
     }
 }
+
